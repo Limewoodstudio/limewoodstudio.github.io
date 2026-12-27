@@ -1,0 +1,36 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Clay shrinkage calculator · Limewood Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f3ea;color:#313e30;font:16px/1.5 system-ui}main{max-width:820px;margin:auto;padding:4vw 18px}header,nav,section,aside{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #ccc6b6;padding-bottom:15px;letter-spacing:3px;font: bold 14px Georgia;letter-spacing:3px}h1,h2,strong{font:normal clamp(32px,6vw,54px)/1.1 Georgia;margin:28px 0 12px}h2{font-size:24px;margin:0}button,input,select{font:inherit;color:inherit;border:1px solid #cecabb;background:white;border-radius:9px;padding:11px;min-width:0}button,select{cursor:pointer}nav{gap:5px;background:#e8e6d9;padding:5px;border-radius:14px;margin:25px 0 14px}nav button{background:none;border:none;flex:1;font-weight:600;padding:12px 4px}button[aria-pressed=true],aside{background:#344937;color:white}article{background:#fffdf8;padding:clamp(16px,4vw,32px);border:1px solid #ded8ca;border-radius:18px}label{flex:1;min-width:0;font-size:14px;font-weight:600}input{display:block;width:100%;margin-top:5px;font:22px Georgia}aside{padding:20px;border-radius:12px;margin-top:24px}strong{display:block;font-size:clamp(23px,4vw,35px);color:#ffdfbb;overflow-wrap:anywhere}svg{width:24%;flex:none}footer{margin-top:20px;color:#626855;font-size:14px}a{color:#91472e}p{margin:10px 0 18px}small{display:block;margin-top:10px}#use{margin-top:15px;background:#a45133;color:white} @media(max-width:540px){nav button{font-size:14px}section{flex-wrap:wrap}label:last-child{flex-basis:100%}aside{padding:15px}header{font-size:12px}}@media print{button,nav,footer{display:none}aside,strong{background:white;color:black}svg{display:none}}
+</style>
+<main><header>LIMEWOOD STUDIO<button onclick="window.print()" style="font:14px system-ui">Print results</button></header>
+<h1>Clay shrinkage calculator</h1>
+<p>How big should you make your pot? Start with the measurements you know.</p>
+<nav><button>Plan a pot</button><button>Predict fired size</button><button>Test bar</button></nav>
+<article><section><h2></h2><select aria-label="Units"><option>cm</option><option>mm</option><option>in</option></select></section>
+<p id="hint"></p><section id="fields"></section>
+<aside><div aria-live="polite"><span id="title"></span><strong></strong></div>
+<svg viewBox="0 0 140 130" fill="none" stroke="#ffdfbb" stroke-width="2" aria-hidden="true"><path fill="#c47752" d="M46 15Q58 33 32 49Q2 73 43 115Q70 122 97 115Q138 73 108 49Q82 33 94 15Z"/><ellipse cx="70" cy="15" rx="24" ry="5" fill="#854832"/><path d="M29 55Q70 68 111 55M25 66Q70 79 115 66M28 88Q70 101 112 88M45 107Q70 113 95 107M9 15V115M4 15H14M4 115H14"/></svg></aside>
+<button id="use" hidden>Use this rate to plan a pot</button><small id="note"></small></article>
+<footer>Use total shrinkage from wet clay to the final firing. Results are estimates and may vary with clay, forming and firing.<p>From Susan’s studio table · <a href="https://ceramicsstudio.gumroad.com/l/eayngg">Coiling Pots Made Simple</a></p></footer></main>
+<script>
+const q=s=>document.querySelector(s),tabs=[...document.querySelectorAll('nav button')],unit=q('select'),factor={cm:10,mm:1,in:25.4},fmt=n=>+n.toFixed(4)
+let m=0,r='12',values=[[300,200],[300,200],[100,88]],rate
+function draw(){
+tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===m))
+q('h2').textContent=['Desired fired size','Wet clay size','Measure your test bar'][m]
+q('#hint').textContent=m===2?'Mark two lines 100 mm apart on wet clay. Measure between the same marks after your final firing.':'Enter one or both dimensions and your clay’s shrinkage rate.'
+q('#fields').innerHTML=(m===2?['Wet spacing','Fired spacing']:['Height','Diameter','Shrinkage (%)']).map((name,i)=>'<label>'+name+'<input inputmode="decimal" type="number" step="any" value="'+(i===2?r:values[m][i]==null?'':fmt(values[m][i]/factor[unit.value]))+'"></label>').join('')
+calc()}
+function calc(){
+let [a,b]=values[m],f=factor[unit.value],k=1-r/100
+let result=''
+if(m===2){rate=100*(1-b/a);if(a>0&&b>0&&b<=a)result=fmt(rate)+'%'}
+else if(r!==''&&k>0&&k<=1&&[a,b].every(x=>x==null||x>0))result=[a,b].map((x,i)=>x==null?'':(i?'Ø ':'H ')+(+((x/f)*(m?k:1/k)).toFixed(2))+' '+unit.value).filter(Boolean).join(' × ')
+q('#title').textContent=result?['Make your wet pot this size','Estimated fired size','Total shrinkage'][m]:'Check your measurements'
+q('strong').textContent=result||(m===2?'Enter positive lengths with fired spacing no greater than wet.':'Use positive sizes and a rate from 0 to under 100%.')
+q('#use').hidden=m!==2||!result
+q('#note').textContent=m===2?'Use the same clay and firing schedule as your pot.':'12% is an example. H = height, Ø = diameter.'}
+tabs.forEach((b,i)=>b.onclick=()=>{m=i;draw()})
+q('#fields').oninput=e=>{let i=[...document.querySelectorAll('input')].indexOf(e.target),x=e.target.value;if(i===2)r=x;else values[m][i]=x===''?null:x*factor[unit.value];calc()}
+unit.onchange=draw;q('#use').onclick=()=>{r=String(fmt(rate));m=0;draw()};draw()
+</script></html>
